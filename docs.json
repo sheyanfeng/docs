@@ -110,7 +110,7 @@
     "primary": {
       "type": "button",
       "label": "控制台",
-      "href": "https://momoapi.top/console"
+      "href": "https://momoapi.top/dashboard/overview"
     }
   },
   "contextual": {
