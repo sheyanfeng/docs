@@ -52,7 +52,9 @@ Windows 用户修改系统环境变量后，也需要重新打开终端窗口；
 1. 每个密钥的提供商配置需要保持一致，例如都使用：
 
 ```toml
-model_provider = "custom"
+model_provider = "momoapi"
+[model_providers.momoapi]
+name = "momoapi"
 ```
 
 2. 将 CCswitch 更新到新版本，并在设置中开启「统一 Codex 会话历史」。
