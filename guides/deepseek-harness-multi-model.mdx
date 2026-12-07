@@ -20,18 +20,50 @@ DeepSeek Harness（简称 dsh）是 DeepSeek 开源的 Agent 运行框架，**�
 | 模型家族 | API 协议 | API 地址 | 示例模型 ID |
 | :-- | :-- | :-- | :-- |
 | Claude | Anthropic Messages | https://gw.momoapi.top | claude-sonnet-5-5、claude-fable-5-2 |
-| GPT | OpenAI Responses | https://gw.momoapi.top/v1 | gpt-6.1-sol、gpt-6-astra |
+| GPT | OpenAI Responses / Chat Completions | https://gw.momoapi.top/v1 | gpt-6.1-sol、gpt-6-astra |
 | Gemini | Gemini API | https://gw.momoapi.top/v1 | 以「获取可用模型」拉取为准 |
 
 三个服务商共用同一个 Momoapi API Key；模型 ID 以「获取可用模型」实际拉取的列表为准。
 
-## 第一步：打开模型设置
+## 第一步：添加自定义模型提供商
 
-1. 在 dsh 界面左下角点击「设置」。
-2. 在左侧菜单中选择「模型」。
-3. 点击「添加」，新建一个自定义模型服务商。
+dsh 通过「模型提供商」接入模型。同一个 Momoapi 账号可以按协议创建多个提供商，它们共用一套 API Key，随时切换互不影响。
 
-新建后按下面的示例分别填写**显示名称**、**API 密钥**、**API 地址**、**API 协议**，再在「模型目录」中添加要用的模型。
+### 步骤 1：打开「设置 → 模型」
+
+点击界面左下角的「更多」，在展开菜单中选择「设置」（快捷键 Ctrl+,），然后在左侧切换到「模型」。
+
+![Step1 More Menu](/images/step1-more-menu.png "Step1 More Menu")
+
+![Step2 Open Settings](/images/step2-open-settings.png "Step2 Open Settings")
+
+进入模型页后可以看到已有的提供商列表，底部是「＋ 添加模型提供商」按钮。
+
+![Step3 Provider List](/images/step3-provider-list.png "Step3 Provider List")
+
+### 步骤 2：选择「自定义模型 API」并填写信息
+
+点击「＋ 添加模型提供商」，在弹窗顶部选择「自定义模型 API」。这个入口用于连接中转站、自部署服务或其他兼容 OpenAI / Anthropic / Gemini 协议的接口。
+
+- **Provider ID**：以小写字母开头的唯一标识，例如 `momo-claude`。它用于派生凭据名，创建后尽量不要再改。
+- **显示名称**：模型选择器中展示的名称。
+- **API 地址**：Momoapi 的 Base URL，按协议决定是否带 `/v1`。
+- **API 协议**：按模型家族选择，Claude 用 Anthropic Messages，GPT 用 OpenAI Chat Completions 或 OpenAI Responses，Gemini 用 Gemini API。
+- **API 密钥**：以 `sk-` 开头的 Momoapi API Key，保存后显示「使用已保存的 API key」。
+
+![Step4 Custom Api Form](/images/step4-custom-api-form.png "Step4 Custom Api Form")
+
+### 步骤 3：获取可用模型并勾选
+
+点击模型目录右侧的「获取可用模型」，dsh 会读取该提供商支持的模型列表。在「选择模型」弹窗中搜索并勾选要启用的模型，点「更新列表」即可。
+
+![Step5 Fetch Models](/images/step5-fetch-models.png "Step5 Fetch Models")
+
+![Step6 Select Models](/images/step6-select-models.png "Step6 Select Models")
+
+如果中转站没有提供模型列表接口，也可以点「＋ 添加模型」手动填写模型 ID，ID 需与 Momoapi 控制台中的名称完全一致。
+
+点「保存」完成创建后，模型就会出现在会话底部的模型选择器里。
 
 ## 示例一：接入 Claude
 
@@ -75,6 +107,18 @@ Gemini 使用 Google 的 Gemini API 协议。
 ![Momo Gemini Config](/images/momo-gemini-config.png "Momo Gemini Config")
 
 图 3：接入 Gemini 示例
+
+## 设置模型能力与推理等级
+
+展开模型目录中的模型条目，可以继续配置它能做什么、怎么计费：
+
+- **上下文窗口 / 最大输出 token 数**：按模型实际能力填写（例如 1M / 128K），避免长上下文请求被截断。
+- **输入类型**：勾选「文本」「图片」。只有勾选图片后，该模型才能在会话里处理图片。
+- **推理等级**：打开开关后为各档位（low / medium / high / xhigh / max）填写对应的 API 参数值，模型选择器中就会出现思考强度选项；不需要时保持关闭即可。
+
+![Step7 Model Abilities](/images/step7-model-abilities.png "Step7 Model Abilities")
+
+保存后，这些参数会随模型一起出现在会话中，用来控制成本与输出质量。
 
 ## 在多模型之间切换
 
