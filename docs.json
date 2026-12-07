@@ -13,7 +13,7 @@
       {
         "tab": "API reference",
         "pages": [
-          "deep-seek-harness",
+          "guides/deepseek-harness-multi-model",
           {
             "group": "API documentation",
             "pages": [
