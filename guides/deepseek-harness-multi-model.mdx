@@ -150,11 +150,15 @@ DeepSeek Harness（简称 **dsh**）是 DeepSeek 官方开源的强力 AI Agent 
 
 ### 示例 4：接入 DeepSeek 系列（V3 / V4 / 满血推理版）
 
-- **显示名称**：`momo-ds`
-- **API 地址**：`https://gw.momoapi.top/v1` _(必须带 /v1)_
-- **API 协议**：选择 **`OpenAI Chat Completions`**
-- **重试策略**：建议选择 **`默认 (仅临时错误)`**
-- **模型目录**：点击“获取可用模型”自动拉取并勾选，或手动填入 `deepseek-v4-1-flash-261017`、`deepseek-v4-pro` 等模型 ID
+虽然 DeepSeek Harness 本身是 DeepSeek 官方框架，但默认官方服务器在高峰期容易出现繁忙（Server Busy）、排队与限流。通过 Momoapi 接入自定义的 `momo-ds` 提供商，不仅能享受高并发与稳定不限流的满血算力，还能统一用量管理。
+
+- **显示名称**：`momo-ds`（方便在模型选择器里快速找到）
+- **API 地址**：`https://gw.momoapi.top/v1` ⚠️ _(OpenAI 兼容协议末尾必须带 /v1)_
+- **API 协议**：务必选择 **`OpenAI Chat Completions`**
+- **重试策略**：保持 **`默认 (仅临时错误)`** 即可
+- **模型目录推荐勾选**：
+  - `deepseek-v4-1-flash-261017`：⚡ **极速闪电版**，响应速度飞快，非常适合日常写代码、查文档、快速代码重构与自动化小任务。
+  - `deepseek-v4-pro`：🧠 **满血推理专业版**，深度逻辑与长思维链推理能力极强，适合复杂的架构设计、大型多文件系统修改与高难度 Debug。
 
 <img src="/images/momo-deepseek-config.png" alt="DeepSeek 接入配置示例" title="DeepSeek 接入配置示例" /> _图 4：接入 DeepSeek 示例_
 
