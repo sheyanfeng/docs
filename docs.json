@@ -12,7 +12,8 @@
     "tabs": [
       {
         "tab": "API reference",
-        "groups": [
+        "pages": [
+          "deep-seek-harness",
           {
             "group": "API documentation",
             "pages": [
@@ -25,10 +26,10 @@
           },
           {
             "group": "AI 工具教程",
+            "hidden": true,
             "pages": [
               "ai-tools/claude-codex-guide"
-            ],
-            "hidden": true
+            ]
           },
           {
             "group": "如何在 Codex（ChatGPT Work）进行图片生成",

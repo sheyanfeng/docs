@@ -1,0 +1,110 @@
+---
+title: "如何在 DeepSeek Harness 配置多模型？"
+---
+
+DeepSeek Harness（简称 dsh）是 DeepSeek 开源的 Agent 运行框架，**模型是可替换的**。借助 Momoapi 的兼容接口，你可以在同一个 dsh 里接入 Claude、GPT、Gemini 等多个模型，按任务随时切换，不用维护多套客户端和多组密钥。
+
+本文用 **Momoapi 中转站**演示完整流程：一次拿到 Base URL 和 API Key，就能在 dsh 里同时配置三大模型家族。
+
+## 准备工作
+
+- Momoapi 账号，以及一个以 `sk-` 开头的 API Key（获取方式见「获取 API Token」）。
+- Momoapi 的 API 地址（Base URL）：图例中为 `https://gw.momoapi.top`，请以 Momoapi 控制台显示的地址为准。
+- 已安装并启动 DeepSeek Harness：`npx @deepseek-ai/dsh web`，浏览器打开 `http://127.0.0.1:3080`。
+
+## 为什么可以一次配置、多模型切换
+
+在 dsh 中，模型由「模型服务商」提供。Momoapi 对同一套模型同时开放三种兼容协议，只要在 dsh 里按协议分别创建服务商，就能把 Claude、GPT、Gemini 都挂到同一个中转站上：
+
+| 模型家族 | API 协议 | API 地址 | 示例模型 ID |
+| :-- | :-- | :-- | :-- |
+| Claude | Anthropic Messages | https://gw.momoapi.top | claude-sonnet-5-5、claude-fable-5-2 |
+| GPT | OpenAI Responses | https://gw.momoapi.top/v1 | gpt-6.1-sol、gpt-6-astra |
+| Gemini | Gemini API | https://gw.momoapi.top/v1 | 以「获取可用模型」拉取为准 |
+
+三个服务商共用同一个 Momoapi API Key；模型 ID 以「获取可用模型」实际拉取的列表为准。
+
+## 第一步：打开模型设置
+
+1. 在 dsh 界面左下角点击「设置」。
+2. 在左侧菜单中选择「模型」。
+3. 点击「添加」，新建一个自定义模型服务商。
+
+新建后按下面的示例分别填写**显示名称**、**API 密钥**、**API 地址**、**API 协议**，再在「模型目录」中添加要用的模型。
+
+## 示例一：接入 Claude
+
+Claude 使用 Anthropic 原生协议，适合以 Anthropic Messages 交互的编程与写作工具。
+
+1. 显示名称：`momo-claude`（可自定义）。
+2. API 密钥：填入 Momoapi 的 `sk-` 密钥，保存后显示「使用已保存的 API key」。
+3. API 地址：`https://gw.momoapi.top`。Anthropic Messages 协议不需要在地址后加 `/v1`。
+4. API 协议：选择 **Anthropic Messages**。
+5. 模型目录：点击「获取可用模型」自动拉取；也可以手动添加 `claude-sonnet-5-5`、`claude-fable-5-2` 等模型 ID，左侧填 ID，右侧填显示名称。
+
+![Momo Claude Config](/images/momo-claude-config.png "Momo Claude Config")
+
+图 1：接入 Claude 示例
+
+## 示例二：接入 ChatGPT
+
+GPT 系列模型使用 OpenAI 的 Responses 协议，支持流式输出与工具调用。
+
+1. 显示名称：`momo-gpt`。
+2. API 密钥：同样填入 Momoapi 的 API Key。
+3. API 地址：`https://gw.momoapi.top/v1`。OpenAI Responses 协议需要带 `/v1` 路径。
+4. API 协议：选择 **OpenAI Responses**。
+5. 模型目录：点击「获取可用模型」，或手动填写 `gpt-6.1-sol`、`gpt-6-astra` 等模型 ID。
+
+![Momo Gpt Config](/images/momo-gpt-config.png "Momo Gpt Config")
+
+图 2：接入 ChatGPT 示例
+
+## 示例三：接入 Gemini
+
+Gemini 使用 Google 的 Gemini API 协议。
+
+1. 显示名称：`gemini`。
+2. API 密钥：填入 Momoapi 的 API Key。
+3. API 地址：`https://gw.momoapi.top/v1`。
+4. API 协议：选择 **Gemini API**。
+5. 重试策略：建议选「所有错误」，失败的请求会持续重试，直到成功或本轮被停止。
+6. 模型目录：点击「获取可用模型」选择 Gemini 模型；如果列表拉取失败，也可以手动填写模型 ID。
+
+![Momo Gemini Config](/images/momo-gemini-config.png "Momo Gemini Config")
+
+图 3：接入 Gemini 示例
+
+## 第三步：在多模型之间切换
+
+- **会话内切换**：在对话输入框的模型选择器里直接切换服务商和模型，同一会话内可对比不同模型的效果。
+- **按预设绑定**：在「Agent 预设」中为不同任务准备不同模型组合，例如写代码用 Claude、长文本用 GPT、多模态用 Gemini。
+- **按需启停**：不常用的服务商可以保留配置，需要时在模型选择器里直接选用，不需要反复填写密钥。
+
+## 验证配置是否生效
+
+1. 新建一个会话，任意发送一句「你好」，确认能正常返回。
+2. 发起一个需要工具调用的任务（例如「列出当前工作区文件」），确认 Agent 能正常执行。普通对话成功不代表工具调用一定兼容。
+3. 在 Momoapi 控制台查看用量，确认请求计费在 Momoapi 而非其他渠道。
+
+## 常见问题
+
+### 保存成功，但请求返回 400
+
+多数是协议与地址不匹配：先确认 API 协议选对，再检查地址是否该带 `/v1`。如果报错与 `developer` 角色或 `max_completion_tokens` 字段有关，说明该网关的字段兼容方式不同，需要按 Momoapi 文档调整兼容参数。
+
+### 「获取可用模型」拉不到列表
+
+部分中转站不提供模型列表接口，或者接口路径与所选协议不一致。此时直接手动填写模型 ID 即可，只要 ID 与 Momoapi 控制台中的名称完全一致。
+
+### 模型能用，但看不到思考强度选项
+
+思考强度由模型适配器决定，通过兼容网关接入时不一定支持。需要该能力时，优先使用官方原生协议（Anthropic Messages / OpenAI Responses），并确认模型本身支持该参数。
+
+### 如何确认没有走错计费渠道
+
+在 dsh 里只保留 Momoapi 一个服务商，或在使用前确认模型选择器中选中的是 Momoapi 的服务商，然后到 Momoapi 控制台核对调用记录与用量。
+
+## 小结
+
+通过「设置 → 模型 → 添加」，按协议分别配置三个服务商，就能在 DeepSeek Harness 中用一套 Momoapi 密钥同时驱动 Claude、GPT 和 Gemini。之后无论是单模型深挖，还是多模型对比评测，都只需在模型选择器里切换，不必改动客户端配置。
